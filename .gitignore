@@ -1,0 +1,11 @@
+# Local-only: research notes with sources, downloaded source data and the pipeline scripts
+research/
+data/raw/
+scripts/
+# Old v0.2 data, no longer used
+data.js
+# Editor / tool settings
+.claude/
+node_modules/
+.DS_Store
+Thumbs.db

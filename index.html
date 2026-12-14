@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Madness Atlas</title>
+<meta name="description" content="Build planner for Dota 2 Midway of Madness: pick a hero, starting souvenir and difficulty to get an item build backed by published clears.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=202612141153">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <div>
+      <p class="eyebrow">Midway of Madness · build companion</p>
+      <h1>Madness Atlas</h1>
+    </div>
+    <p class="meta" id="meta"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ============ SETUP ============ -->
+  <section class="setup" aria-label="Build setup">
+    <div class="step" id="step-hero">
+      <div class="step-head"><span class="step-no">1</span><h2>Hero</h2>
+        <input id="heroSearch" class="mini-search" type="search" placeholder="Filter heroes" aria-label="Filter heroes"></div>
+      <div id="heroGrid" class="hero-grid" role="listbox" aria-label="Heroes"></div>
+    </div>
+
+    <div class="step" id="step-souvenir">
+      <div class="step-head"><span class="step-no">2</span><h2>Starting souvenir</h2>
+        <input id="svSearch" class="mini-search" type="search" placeholder="Filter souvenirs" aria-label="Filter souvenirs"></div>
+      <p class="hint">Exclusive souvenirs first, then shared ones; the number is how many published clears for this hero used it.</p>
+      <div id="svList" class="sv-list" role="listbox" aria-label="Souvenirs"></div>
+    </div>
+
+    <div class="step" id="step-diff">
+      <div class="step-head"><span class="step-no">3</span><h2>Difficulty</h2></div>
+      <div id="diffButtons" class="diff-buttons" role="radiogroup" aria-label="Difficulty"></div>
+      <label class="insanity" id="insanityWrap">Insanity level
+        <input id="insanityLevel" type="number" min="1" max="30" value="1">
+      </label>
+      <label class="field">Build focus
+        <select id="focus">
+          <option value="auto">Hero default</option>
+          <option value="attack">Attack damage</option>
+          <option value="spell">Spell damage</option>
+          <option value="survival">Survival</option>
+          <option value="support">Support</option>
+        </select>
+      </label>
+      <div id="diffBrief" class="diff-brief"></div>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section class="result" aria-live="polite">
+    <div class="summary" id="summary"></div>
+    <div class="phases" id="phases"></div>
+
+    <div class="result-grid">
+      <article class="panel" id="souvenirPanel"></article>
+      <article class="panel" id="altPanel"></article>
+      <article class="panel" id="situPanel"></article>
+      <article class="panel" id="runsPanel"></article>
+    </div>
+  </section>
+
+  <!-- ============ REFERENCE TABS ============ -->
+  <section class="library">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="false" data-tab="mine">My builds <span id="mineCount" class="count"></span></button>
+      <button role="tab" aria-selected="true" data-tab="atlas">Item atlas</button>
+      <button role="tab" aria-selected="false" data-tab="codex">Souvenir codex</button>
+      <button role="tab" aria-selected="false" data-tab="bag">Inventory <span id="bagCount" class="count"></span></button>
+    </div>
+
+    <div class="tab-body" data-body="mine" hidden>
+      <div id="mineBrowse">
+        <p class="hint">Make your own builds: pick a hero, souvenir and difficulty, then choose items in the order you buy them. Builds stay in this browser; Export moves them to another device.</p>
+        <div class="filters">
+          <button type="button" id="mineNew">+ New build</button>
+          <input id="mineSearch" type="search" placeholder="Search your builds" aria-label="Search saved builds">
+          <button type="button" id="mineExport" class="ghost">Export</button>
+          <label class="ghost file-btn">Import<input id="mineImport" type="file" accept="application/json,.json" hidden></label>
+        </div>
+        <div id="mineList" class="mine-list"></div>
+      </div>
+
+      <form id="editor" class="editor" hidden>
+        <h3 id="edTitle">New build</h3>
+        <div class="ed-setup">
+          <label>Name<input id="edName" maxlength="80" required></label>
+          <label>Hero<select id="edHero"></select></label>
+          <label>Starting souvenir<select id="edSv"></select></label>
+          <label>Difficulty<select id="edDiff"></select></label>
+        </div>
+        <div class="ed-cols">
+          <div class="ed-build">
+            <div class="ed-head"><h4>Your items <small id="edCount" class="count"></small></h4>
+              <span><button type="button" id="edSuggest" class="ghost" title="Add the planner's suggested items for this setup">Fill with suggestion</button>
+              <button type="button" id="edClear" class="ghost">Clear</button></span></div>
+            <ol id="edItems" class="b-items"></ol>
+            <p id="edWarn" class="warn" role="alert"></p>
+            <label class="ed-notes">Notes<textarea id="edNotes" rows="3" maxlength="2000" placeholder="Timings, swaps, what worked"></textarea></label>
+          </div>
+          <div class="ed-pick">
+            <div class="filters">
+              <input id="edItemSearch" type="search" placeholder="Search items or stats" aria-label="Search items">
+              <select id="edRole" aria-label="Item type">
+                <option value="">All items</option><option value="antique">Antiques</option><option value="weapon">Weapon</option><option value="caster">Caster</option>
+                <option value="spell">Spell</option><option value="defense">Defense</option><option value="support">Support</option>
+                <option value="mobility">Mobility</option><option value="utility">Utility</option>
+              </select>
+            </div>
+            <p class="hint">Only items this hero can get. Click to add, click again to remove.</p>
+            <div id="edPicker" class="picker"></div>
+          </div>
+        </div>
+        <div class="ed-actions">
+          <button type="submit">Save build</button>
+          <button type="button" id="edCancel" class="ghost">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="tab-body" data-body="atlas">
+      <div class="filters">
+        <input id="itemSearch" type="search" placeholder="Search item, component or effect" aria-label="Search items">
+        <select id="roleFilter" aria-label="Item role">
+          <option value="">All roles</option><option value="weapon">Weapon</option><option value="caster">Caster</option>
+          <option value="spell">Spell</option><option value="defense">Defense</option><option value="support">Support</option>
+          <option value="mobility">Mobility</option><option value="utility">Utility</option>
+        </select>
+        <label class="check"><input type="checkbox" id="eligibleOnly" checked> Only items this hero can get</label>
+        <label class="check"><input type="checkbox" id="antiqueOnly"> Antiques only</label>
+      </div>
+      <div id="itemGrid" class="item-grid"></div>
+    </div>
+
+    <div class="tab-body" data-body="codex" hidden>
+      <div class="filters">
+        <input id="codexSearch" type="search" placeholder="Search souvenir name or effect" aria-label="Search souvenirs">
+        <select id="codexTag" aria-label="Souvenir tag"><option value="">All tags</option></select>
+        <label class="check"><input type="checkbox" id="codexHeroOnly" checked> Only this hero's souvenirs</label>
+      </div>
+      <div id="codexGrid" class="codex-grid"></div>
+    </div>
+
+    <div class="tab-body" data-body="bag" hidden>
+      <p class="hint">Track what you own. Recommendations favour items you already hold components for, and owned items are not suggested again.</p>
+      <form id="bagForm" class="filters">
+        <input id="bagInput" list="allNames" placeholder="Add an item or component" aria-label="Item or component name">
+        <datalist id="allNames"></datalist>
+        <button type="submit">Add</button>
+        <button type="button" id="bagClear" class="ghost">Clear all</button>
+      </form>
+      <div id="bagList" class="bag-list"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p><strong>How builds are chosen.</strong> Items are limited to what the selected hero can roll in this mode. Each eligible item is scored on two things. The first is how often published clears for that hero built it, weighted toward runs near your difficulty, runs that took your souvenir, and runs with high boss damage. The second is how well its stats fit the souvenir's effect, the hero's role and the difficulty's demands. The more matching runs there are, the more the run data counts.</p>
+    <p>Treat this page as a guide, not a proven optimum.</p>
+    <p class="meta" id="footMeta"></p>
+  </footer>
+</main>
+
+<dialog id="itemDialog" class="dialog">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <div id="itemDialogBody"></div>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="data/game-data.js?v=202612141153"></script>
+<script src="data/expert-builds.js?v=202612141153"></script>
+<script src="engine.js?v=202612141153"></script>
+<script src="app.js?v=202612141153"></script>
+</body>
+</html>
