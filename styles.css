@@ -56,6 +56,18 @@ button.ghost { background: transparent; }
   background: linear-gradient(180deg, var(--brass-2), var(--brass) 55%, #a86f2c);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+.creator-bar { display: flex; justify-content: flex-end; padding-top: 12px; }
+.creator {
+  display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--text);
+  padding: 4px 14px 4px 4px; border: 1px solid var(--line-2); border-radius: 99px; background: rgba(14,10,18,.55);
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.creator:hover, .creator:focus-visible { border-color: var(--brass); box-shadow: 0 0 0 3px rgba(224,178,92,.15); outline: none; transform: translateY(-1px); }
+.creator img { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+.creator span { display: grid; line-height: 1.15; }
+.creator small { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.creator b { font-family: var(--display); font-size: 14px; color: var(--brass-2); }
+.masthead .creator-bar + .masthead-inner { padding-top: 6px; }
 .eyebrow { margin: 0 0 6px; text-transform: uppercase; letter-spacing: .18em; font-size: 11px; color: var(--red); font-weight: 600; }
 .meta { color: var(--muted); font-size: 12.5px; margin: 0; }
 
